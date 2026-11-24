@@ -156,3 +156,87 @@ This is important:
     loop: "{{ applications | dict2items }}"
 
 dict2items converts a dictionary into a list of key-value objects so Ansible can iterate over it.
+
+Topic 3: Nested Loops in Ansible.
+---------------------------------
+
+Theory: What is a nested loop?
+
+* A nested loop means using one loop inside another loop.
+
+Imagine you manage two environments:
+
+    - Development
+    - Production
+And each environment needs three packages:
+
+    - Git
+    - Curl
+    - Unzip
+
+* You want to perform an operation for every package in every environment.
+* Instead of writing six separate tasks, you can use nested loops.
+
+<img width="981" height="677" alt="image" src="https://github.com/user-attachments/assets/27b847b5-5314-4399-92f5-632c07cc3049" />
+
+Ansible can create these combinations using the product filter.
+
+Practical example: Nested loops using product:
+
+Create nested-loops.yml:
+
+
+    ---
+    - name: Learn nested loops
+      hosts: dev
+    
+      vars:
+        environments:
+          - dev
+          - prod
+    
+        packages:
+          - git
+          - curl
+          - unzip
+    
+      tasks:
+        - name: Display environment and package combinations
+          ansible.builtin.debug:
+            msg: "Environment={{ item.0 }}, Package={{ item.1 }}"
+          loop: "{{ environments | product(packages) | list }}"
+
+
+Expected output:
+
+    Environment=dev, Package=git
+    Environment=dev, Package=curl
+    Environment=dev, Package=unzip
+    Environment=prod, Package=git
+    Environment=prod, Package=curl
+    Environment=prod, Package=unzip
+
+Understand the important syntax
+
+This is the key line:
+
+    loop: "{{ environments | product(packages) | list }}"
+
+<img width="718" height="402" alt="image" src="https://github.com/user-attachments/assets/d2f0762a-d819-4cf5-b5b0-b497c7d2f811" />
+
+For example:
+
+item.0 = dev
+item.1 = git
+
+
+The next iteration:
+item.0 = dev
+item.1 = curl
+
+
+And so on.
+
+Remember: With this product() approach, Ansible creates every possible combination of the two lists.
+
+<img width="982" height="446" alt="image" src="https://github.com/user-attachments/assets/7ecf7fca-d4a8-4668-bfde-3abda49232dd" />
